@@ -1,197 +1,453 @@
-# UnityFramework IOC容器系统使用说明
+# Unity Framework Core - 重构后的模块系统
 
-## 概述
+## 🎯 概述
 
-这是一个专为Unity游戏开发设计的IOC（控制反转）容器系统，提供了完整的依赖注入、模块管理和生命周期管理功能。
+Unity Framework Core 是一个经过重构的灵活模块化游戏框架，支持动态模块加载、依赖注入和配置驱动的模块管理。重构后的架构更加清晰、可维护，并提供了更好的扩展性。
 
-## 核心组件
+## 🏗️ 架构特点
 
-### 1. IGameModule 接口
-所有游戏模块都需要实现这个接口，包含：
-- `ModuleName`: 模块名称
-- `Priority`: 初始化优先级（数字越小优先级越高）
-- `Initialize()`: 初始化方法
-- `Update()`: 更新方法
-- `Destroy()`: 销毁方法
+### 1. 模块分类系统
 
-### 2. IIOCContainer 接口
-IOC容器的核心接口，提供：
-- `Register<T>()`: 注册服务实例
-- `RegisterSingleton<T>()`: 注册单例服务
-- `RegisterFactory<T>()`: 注册工厂方法
-- `Resolve<T>()`: 解析服务
-- `TryResolve<T>()`: 尝试解析服务
-- `IsRegistered<T>()`: 检查服务是否已注册
+#### DefaultModule（默认模块）
+- **用途**: 核心系统必需的基础模块
+- **特点**: 总是被加载，具有高优先级
+- **示例**: 音频系统、网络系统、输入系统等
+- **继承**: 继承自 `DefaultModule` 抽象类
 
-### 3. ModuleManager 类
-模块管理器，负责：
-- 模块注册和发现
-- 模块生命周期管理
-- 自动模块发现
-- 模块优先级排序
+#### FeatureModule（功能模块）
+- **用途**: 可选的业务功能模块
+- **特点**: 根据配置和标签选择性加载
+- **示例**: UI系统、游戏逻辑、分析系统、社交功能等
+- **继承**: 继承自 `FeatureModule` 抽象类
 
-### 4. GameCore 类
-系统核心，继承自MonoBehaviour，提供：
-- IOC容器初始化
-- 模块管理器集成
-- Unity生命周期集成
+### 2. 标签系统
 
-## 使用方法
-
-### 1. 基本设置
+每个模块都可以定义多个标签，用于分类和筛选：
 
 ```csharp
-// 在场景中放置GameCore组件
-// 或者通过代码创建
-var core = new GameObject("GameCore").AddComponent<GameCore>();
+public override string[] Tags => new string[] { "ui", "feature", "presentation" };
 ```
 
-### 2. 创建游戏模块
+常用标签分类：
+- `core`: 核心功能
+- `essential`: 必需功能
+- `feature`: 功能特性
+- `optional`: 可选功能
+- `ui`: 用户界面
+- `gameplay`: 游戏逻辑
+- `network`: 网络相关
+- `audio`: 音频相关
+
+### 3. 模块加载策略
+
+#### ModuleLoadStrategy 枚举
+- **AutoDiscover**: 自动发现所有模块（默认）
+- **ConfigBased**: 根据配置加载模块
+- **Manual**: 手动注册模块
+
+#### 配置选项
+```csharp
+[SerializeField] private bool _enableDefaultModules = true;
+[SerializeField] private bool _enableFeatureModules = true;
+[SerializeField] private string[] _enabledFeatureTags = new string[0];
+[SerializeField] private string[] _disabledFeatureTags = new string[0];
+[SerializeField] private ModuleLoadStrategy _loadStrategy = ModuleLoadStrategy.AutoDiscover;
+```
+
+## 📁 目录结构
+
+```
+Assets/Scripts/Core/
+├── Interfaces/                    # 接口定义
+│   ├── IGameModule.cs           # 游戏模块接口
+│   └── IIOCContainer.cs         # IOC容器接口
+│
+├── Modules/                      # 模块基类
+│   └── ModuleBase.cs            # 默认模块和功能模块基类
+│
+├── Configuration/                # 配置类
+│   └── ModuleConfiguration.cs   # 模块配置实现
+│
+├── Implementation/               # 具体实现
+│   └── IOCContainer.cs          # IOC容器实现
+│
+├── Management/                   # 管理类
+│   └── ModuleManager.cs         # 模块管理器
+│
+├── Examples/                     # 示例代码
+│   └── ExampleModules.cs        # 各种模块示例
+│
+├── Tests/                        # 测试代码
+│   └── ModuleSystemTest.cs      # 模块系统测试
+│
+├── Documentation/                # 文档
+│   ├── README.md                # 主要使用说明
+│   └── ARCHITECTURE_IMPROVEMENTS.md # 架构改进说明
+│
+├── GameCore.cs                   # 核心系统主类
+└── DirectoryStructure.md         # 目录结构说明
+```
+
+## 🚀 使用方法
+
+### 1. 创建默认模块
 
 ```csharp
+using UnityFramework.Core.Modules;
+
+public class AudioModule : DefaultModule
+{
+    public override string ModuleName => "AudioModule";
+    public override int Priority => 1;
+    public override string[] Tags => new string[] { "audio", "core", "essential" };
+
+    public override void Initialize()
+    {
+        Debug.Log("Audio system initialized");
+    }
+
+    public override void Update()
+    {
+        // 音频更新逻辑
+    }
+
+    public override void Destroy()
+    {
+        Debug.Log("Audio system destroyed");
+    }
+}
+```
+
+### 2. 创建功能模块
+
+```csharp
+using UnityFramework.Core.Modules;
+
+public class UIModule : FeatureModule
+{
+    public override string ModuleName => "UIModule";
+    public override int Priority => 3;
+    public override string[] Tags => new string[] { "ui", "feature", "presentation" };
+
+    public override void Initialize()
+    {
+        Debug.Log("UI system initialized");
+    }
+
+    public override void Update()
+    {
+        // UI更新逻辑
+    }
+
+    public override void Destroy()
+    {
+        Debug.Log("UI system destroyed");
+    }
+}
+```
+
+### 3. 动态加载模块
+
+```csharp
+// 根据标签加载模块
+gameCore.LoadModulesByTags(new string[] { "ui", "gameplay" });
+
+// 手动注册模块
+var customModule = new CustomModule();
+gameCore.RegisterModule(customModule);
+```
+
+### 4. 获取模块
+
+```csharp
+// 获取特定类型的模块
+var uiModule = gameCore.ModuleManager.GetModule<UIModule>();
+
+// 根据标签获取模块
+var uiModules = gameCore.ModuleManager.GetModulesByTag<IGameModule>("ui");
+
+// 获取所有默认模块
+var defaultModules = gameCore.ModuleManager.DefaultModules;
+
+// 获取所有功能模块
+var featureModules = gameCore.ModuleManager.FeatureModules;
+```
+
+## ⚙️ 配置示例
+
+### 场景配置
+在Unity Inspector中配置GameCore组件：
+
+1. **Module Configuration**
+   - Enable Default Modules: ✓
+   - Enable Feature Modules: ✓
+   - Enabled Feature Tags: ["ui", "gameplay"]
+   - Disabled Feature Tags: ["debug", "test"]
+   - Load Strategy: ConfigBased
+
+2. **IOC Container Settings**
+   - Auto Discover Modules: ✓
+   - Initialize On Start: ✓
+
+### 代码配置
+
+```csharp
+// 创建自定义配置
+var config = new DefaultModuleConfiguration
+{
+    EnableDefaultModules = true,
+    EnableFeatureModules = true,
+    EnabledFeatureTags = new string[] { "ui", "gameplay" },
+    DisabledFeatureTags = new string[] { "debug" },
+    LoadStrategy = ModuleLoadStrategy.ConfigBased
+};
+
+// 应用配置
+gameCore.ModuleConfiguration = config;
+```
+
+## 🔧 高级功能
+
+### 1. 依赖注入
+
+模块可以通过构造函数接收IOC容器：
+
+```csharp
+public class DependencyModule : FeatureModule
+{
+    private IIOCContainer _container;
+
+    public DependencyModule(IIOCContainer container)
+    {
+        _container = container;
+    }
+
+    public override void Initialize()
+    {
+        // 使用容器解析依赖
+        var audioModule = _container.Resolve<AudioModule>();
+    }
+}
+```
+
+### 2. 模块优先级
+
+模块按优先级排序，数字越小优先级越高：
+
+```csharp
+public override int Priority => 1; // 高优先级，优先初始化
+```
+
+### 3. 运行时模块管理
+
+```csharp
+// 检查模块状态
+var moduleManager = gameCore.ModuleManager;
+Debug.Log($"Total Modules: {moduleManager.AllModules.Count}");
+Debug.Log($"Default Modules: {moduleManager.DefaultModules.Count}");
+Debug.Log($"Feature Modules: {moduleManager.FeatureModules.Count}");
+
+// 获取模块信息
+foreach (var module in moduleManager.AllModules)
+{
+    Debug.Log($"Module: {module.ModuleName}, Type: {module.ModuleType}, Priority: {module.Priority}");
+}
+```
+
+## 📚 使用场景示例
+
+### 1. 基础游戏场景
+```csharp
+// 加载所有默认模块 + 核心功能模块
+var config = new DefaultModuleConfiguration
+{
+    EnableDefaultModules = true,
+    EnableFeatureModules = true,
+    EnabledFeatureTags = new string[] { "ui", "gameplay" },
+    LoadStrategy = ModuleLoadStrategy.ConfigBased
+};
+```
+
+### 2. 编辑器场景
+```csharp
+// 只加载默认模块 + 编辑器专用模块
+var config = new DefaultModuleConfiguration
+{
+    EnableDefaultModules = true,
+    EnableFeatureModules = true,
+    EnabledFeatureTags = new string[] { "editor", "debug" },
+    LoadStrategy = ModuleLoadStrategy.ConfigBased
+};
+```
+
+### 3. 测试场景
+```csharp
+// 加载测试专用模块，禁用网络功能
+var config = new DefaultModuleConfiguration
+{
+    EnableDefaultModules = true,
+    EnableFeatureModules = true,
+    EnabledFeatureTags = new string[] { "test", "debug" },
+    DisabledFeatureTags = new string[] { "network", "social" },
+    LoadStrategy = ModuleLoadStrategy.ConfigBased
+};
+```
+
+### 4. 运行时动态加载
+```csharp
+// 根据游戏状态动态加载模块
+if (playerWantsAnalytics)
+{
+    gameCore.LoadModulesByTags(new string[] { "analytics" });
+}
+
+if (playerWantsSocialFeatures)
+{
+    gameCore.LoadModulesByTags(new string[] { "social" });
+}
+```
+
+## 🔄 向后兼容性
+
+### 保持兼容的部分
+- `IGameModule` 接口保持不变
+- 基本的模块生命周期方法保持不变
+- IOC容器功能保持不变
+- 基本的模块注册和获取方法保持不变
+
+### 需要更新的部分
+- 现有模块需要选择继承 `DefaultModule` 或 `FeatureModule`
+- 需要添加 `Tags` 属性实现
+- 需要更新 `ModuleType` 属性实现
+
+### 迁移指南
+```csharp
+// 重构前
 public class MyModule : IGameModule
 {
     public string ModuleName => "MyModule";
     public int Priority => 1;
-    
-    public void Initialize()
-    {
-        Debug.Log("MyModule initialized");
-    }
-    
-    public void Update()
-    {
-        // 每帧更新逻辑
-    }
-    
-    public void Destroy()
-    {
-        Debug.Log("MyModule destroyed");
-    }
+    // ... 其他实现
 }
-```
 
-### 3. 注册服务
-
-```csharp
-// 获取GameCore组件
-var core = FindObjectOfType<GameCore>();
-
-// 注册单例服务
-core.Container.RegisterSingleton<IMyService>(new MyService());
-
-// 注册工厂方法
-core.Container.RegisterFactory<IMyService>(() => new MyService());
-
-// 注册实例
-core.Container.Register<IMyService>(new MyService());
-```
-
-### 4. 解析服务
-
-```csharp
-// 获取服务
-var service = core.GetService<IMyService>();
-
-// 或者尝试获取
-if (core.TryGetService<IMyService>(out var service))
+// 重构后 - 如果是核心模块
+public class MyModule : DefaultModule
 {
-    // 使用服务
+    public override string ModuleName => "MyModule";
+    public override int Priority => 1;
+    public override string[] Tags => new string[] { "core", "essential" };
+    // ... 其他实现
+}
+
+// 重构后 - 如果是功能模块
+public class MyModule : FeatureModule
+{
+    public override string ModuleName => "MyModule";
+    public override int Priority => 1;
+    public override string[] Tags => new string[] { "feature", "optional" };
+    // ... 其他实现
 }
 ```
 
-### 5. 手动注册模块
+## 📈 性能改进
 
-```csharp
-// 手动注册模块
-var module = new MyModule();
-core.RegisterModule(module);
+### 1. 延迟加载
+- 功能模块可以延迟到需要时才加载
+- 减少启动时间和内存占用
 
-// 手动初始化模块
-core.InitializeModules();
-```
+### 2. 选择性加载
+- 根据配置只加载需要的模块
+- 避免加载不必要的功能
 
-## 高级特性
+### 3. 标签过滤
+- 快速筛选和查找模块
+- 减少不必要的模块遍历
 
-### 1. 自动模块发现
-系统会自动扫描所有程序集，找到实现了`IGameModule`接口的类并自动注册。
+## 🎨 扩展性改进
 
-### 2. 模块优先级
-模块按优先级顺序初始化，确保依赖关系正确：
-- 音频系统 (Priority: 1)
-- 网络系统 (Priority: 2)
-- UI系统 (Priority: 3)
-- 游戏逻辑 (Priority: 4)
+### 1. 新的模块类型
+- 可以轻松添加新的模块基类
+- 支持更复杂的模块分类
 
-### 3. 生命周期管理
-- `Awake()`: 初始化IOC容器和模块管理器
-- `Start()`: 自动初始化所有模块
-- `Update()`: 更新所有模块
-- `OnDestroy()`: 销毁所有模块
+### 2. 自定义加载策略
+- 实现 `IModuleConfiguration` 接口
+- 支持自定义的模块加载逻辑
+
+### 3. 条件加载
+- 根据运行时条件动态决定是否加载模块
+- 支持更智能的模块管理
+
+## 🧪 测试和验证
+
+### 新增测试脚本
+- `ModuleSystemTest.cs`: 全面的模块系统测试
+- 支持在Inspector中运行测试
+- 验证所有新功能
+
+### 测试覆盖
+- 默认模块加载测试
+- 功能模块加载测试
+- 标签系统测试
+- 动态加载测试
+- 配置系统测试
+
+## 📖 最佳实践
+
+### 1. 模块设计原则
+- **单一职责**: 每个模块只负责一个特定功能
+- **低耦合**: 模块间尽量减少直接依赖
+- **高内聚**: 相关功能集中在同一个模块中
+
+### 2. 标签命名规范
+- 使用小写字母和连字符
+- 标签名称要具有描述性
+- 避免过于具体的标签名称
+
+### 3. 优先级设置
+- 基础系统模块: 1-5
+- 业务逻辑模块: 6-10
+- 可选功能模块: 11-20
 
 ### 4. 错误处理
-系统包含完善的错误处理机制：
-- 模块初始化失败不会影响其他模块
-- 详细的日志输出
-- 异常捕获和记录
+- 在模块初始化失败时记录详细错误信息
+- 提供降级方案或默认行为
+- 避免因为单个模块失败导致整个系统崩溃
 
-## 配置选项
+## 🚨 故障排除
 
-在Core组件的Inspector中可以配置：
-- `Auto Discover Modules`: 是否自动发现模块
-- `Initialize On Start`: 是否在Start时自动初始化模块
+### 常见问题
 
-## 最佳实践
+1. **模块未加载**
+   - 检查模块配置
+   - 验证标签设置
+   - 确认模块继承关系
 
-### 1. 模块设计
-- 每个模块职责单一
-- 合理设置优先级
-- 实现完整的生命周期方法
+2. **初始化失败**
+   - 检查依赖关系
+   - 查看错误日志
+   - 验证IOC容器配置
 
-### 2. 依赖注入
-- 优先使用接口而非具体实现
-- 合理使用单例和工厂模式
-- 避免循环依赖
+3. **性能问题**
+   - 检查模块更新频率
+   - 优化模块初始化逻辑
+   - 使用性能分析工具
 
-### 3. 错误处理
-- 在模块方法中添加适当的异常处理
-- 使用Debug.Log记录关键信息
-- 优雅处理初始化失败
+### 调试技巧
 
-## 扩展建议
+1. 启用详细日志输出
+2. 使用Unity Profiler分析性能
+3. 在Inspector中查看模块状态
+4. 使用Context Menu进行测试
 
-### 1. 配置系统
-可以扩展支持配置文件驱动的模块注册：
-```csharp
-// 从配置文件加载模块配置
-var config = LoadModuleConfig();
-foreach (var moduleConfig in config.Modules)
-{
-    // 根据配置创建和注册模块
-}
-```
+## 🎉 总结
 
-### 2. 热重载
-支持运行时模块热重载：
-```csharp
-// 重新加载特定模块
-moduleManager.ReloadModule("MyModule");
-```
+本次重构显著提升了模块系统的灵活性和可维护性：
 
-### 3. 性能监控
-添加性能监控功能：
-```csharp
-// 监控模块性能
-var performance = moduleManager.GetModulePerformance();
-```
+1. **更清晰的架构**: 明确区分核心模块和功能模块
+2. **灵活的加载策略**: 支持配置驱动和动态加载
+3. **强大的标签系统**: 支持复杂的模块分类和筛选
+4. **更好的扩展性**: 支持自定义模块类型和加载策略
+5. **保持向后兼容**: 现有代码可以平滑迁移
+6. **专业的目录结构**: 代码组织更加清晰和易于维护
 
-## 注意事项
-
-1. **线程安全**: 当前实现不是线程安全的，如需多线程支持需要添加锁机制
-2. **内存管理**: 注意及时释放模块资源，避免内存泄漏
-3. **初始化顺序**: 依赖其他模块的模块应该设置较低的优先级
-4. **Unity版本**: 确保兼容你的Unity版本
-
-## 示例项目
-
-查看 `ExampleModules.cs` 文件了解完整的模块实现示例。
+新的架构能够更好地支持不同场景的需求，让模块系统真正变得灵活和可配置。重构后的目录结构提供了清晰的职责分离，让整个框架更加专业和易于使用。
