@@ -392,6 +392,7 @@ MonoBehaviour:
   delayTime: 2
   frameCount: 60
   timeoutTime: 5
+  enablePerformanceTests: 1
 --- !u!4 &1962062104
 Transform:
   m_ObjectHideFlags: 0
