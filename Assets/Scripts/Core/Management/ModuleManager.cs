@@ -226,27 +226,6 @@ namespace UnityFramework.Core.Management
         }
 
         /// <summary>
-        /// 更新所有模块
-        /// </summary>
-        public void UpdateModules()
-        {
-            if (!_isInitialized)
-                return;
-
-            foreach (var module in _allModules)
-            {
-                try
-                {
-                    module.Update();
-                }
-                catch (Exception ex)
-                {
-                    Debug.LogError($"Error updating module {module.ModuleName}: {ex.Message}");
-                }
-            }
-        }
-
-        /// <summary>
         /// 销毁所有模块
         /// </summary>
         public void DestroyModules()

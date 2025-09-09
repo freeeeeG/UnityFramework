@@ -19,11 +19,6 @@ namespace UnityFramework.Examples
             Debug.Log($"[{ModuleName}] Audio system test initialized");
         }
 
-        public override void Update()
-        {
-            // 测试用，不需要实际更新逻辑
-        }
-
         public override void Destroy()
         {
             Debug.Log($"[{ModuleName}] Audio system test destroyed");
@@ -42,11 +37,6 @@ namespace UnityFramework.Examples
         public override void Initialize()
         {
             Debug.Log($"[{ModuleName}] Network system test initialized");
-        }
-
-        public override void Update()
-        {
-            // 测试用，不需要实际更新逻辑
         }
 
         public override void Destroy()
@@ -69,11 +59,6 @@ namespace UnityFramework.Examples
             Debug.Log($"[{ModuleName}] UI system test initialized");
         }
 
-        public override void Update()
-        {
-            // 测试用，不需要实际更新逻辑
-        }
-
         public override void Destroy()
         {
             Debug.Log($"[{ModuleName}] UI system test destroyed");
@@ -92,11 +77,6 @@ namespace UnityFramework.Examples
         public override void Initialize()
         {
             Debug.Log($"[{ModuleName}] Game logic system test initialized");
-        }
-
-        public override void Update()
-        {
-            // 测试用，不需要实际更新逻辑
         }
 
         public override void Destroy()
@@ -155,11 +135,6 @@ namespace UnityFramework.Examples
             }
         }
 
-        public override void Update()
-        {
-            // 测试用，不需要实际更新逻辑
-        }
-
         public override void Destroy()
         {
             Debug.Log($"[{ModuleName}] Dependency example module test destroyed");
@@ -181,11 +156,6 @@ namespace UnityFramework.Examples
             Debug.Log($"[{ModuleName}] Analytics system test initialized");
         }
 
-        public override void Update()
-        {
-            // 测试用，不需要实际更新逻辑
-        }
-
         public override void Destroy()
         {
             Debug.Log($"[{ModuleName}] Analytics system test destroyed");
@@ -204,11 +174,6 @@ namespace UnityFramework.Examples
         public override void Initialize()
         {
             Debug.Log($"[{ModuleName}] Social system test initialized");
-        }
-
-        public override void Update()
-        {
-            // 测试用，不需要实际更新逻辑
         }
 
         public override void Destroy()
@@ -245,10 +210,10 @@ namespace UnityFramework.Examples
         {
             var container = new UnityFramework.Core.Implementation.IOCContainer();
 
-            container.RegisterSingleton(new AudioModuleTest());
-            container.RegisterSingleton(new NetworkModuleTest());
-            container.RegisterSingleton(new UIModuleTest());
-            container.RegisterSingleton(new GameLogicModuleTest());
+            container.Register(new AudioModuleTest());
+            container.Register(new NetworkModuleTest());
+            container.Register(new UIModuleTest());
+            container.Register(new GameLogicModuleTest());
 
             RegisterModulesWithDependenciesTest(gameCore, container);
             Debug.Log("Dependency injection test setup completed");

@@ -42,11 +42,6 @@ namespace UnityFramework.Core
             }
         }
 
-        private void Update()
-        {
-            _moduleManager?.UpdateModules();
-        }
-
         private void OnDestroy()
         {
             _moduleManager?.DestroyModules();
@@ -61,12 +56,12 @@ namespace UnityFramework.Core
             _container = new IOCContainer();
 
             // 注册自身到容器
-            _container.RegisterSingleton<GameCore>(this);
-            _container.RegisterSingleton<IIOCContainer>(_container);
+            _container.Register<GameCore>(this);
+            _container.Register<IIOCContainer>(_container);
 
             // 创建模块管理器
             _moduleManager = new ModuleManager(_container, _moduleConfiguration);
-            _container.RegisterSingleton<ModuleManager>(_moduleManager);
+            _container.Register<ModuleManager>(_moduleManager);
 
             // 根据配置加载模块
             if (_autoDiscoverModules)

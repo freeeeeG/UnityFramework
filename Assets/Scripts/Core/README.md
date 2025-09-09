@@ -106,10 +106,6 @@ public class AudioModule : DefaultModule
         Debug.Log("Audio system initialized");
     }
 
-    public override void Update()
-    {
-        // 音频更新逻辑
-    }
 
     public override void Destroy()
     {
@@ -134,10 +130,6 @@ public class UIModule : FeatureModule
         Debug.Log("UI system initialized");
     }
 
-    public override void Update()
-    {
-        // UI更新逻辑
-    }
 
     public override void Destroy()
     {

@@ -33,11 +33,6 @@ namespace UnityFramework.Core.Interfaces
         void Initialize();
 
         /// <summary>
-        /// 更新模块
-        /// </summary>
-        void Update();
-
-        /// <summary>
         /// 销毁模块
         /// </summary>
         void Destroy();

@@ -8,21 +8,9 @@ namespace UnityFramework.Core.Interfaces
     public interface IIOCContainer
     {
         /// <summary>
-        /// 注册服务
-        /// </summary>
-        void Register<T>(T instance)
-            where T : class;
-
-        /// <summary>
         /// 注册服务（单例模式）
         /// </summary>
-        void RegisterSingleton<T>(T instance)
-            where T : class;
-
-        /// <summary>
-        /// 注册服务（工厂模式）
-        /// </summary>
-        void RegisterFactory<T>(Func<T> factory)
+        void Register<T>(T instance)
             where T : class;
 
         /// <summary>

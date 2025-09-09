@@ -13,7 +13,6 @@ namespace UnityFramework.Core.Modules
         public virtual string[] Tags => new string[0];
 
         public abstract void Initialize();
-        public abstract void Update();
         public abstract void Destroy();
     }
 
@@ -28,7 +27,6 @@ namespace UnityFramework.Core.Modules
         public virtual string[] Tags => new string[0];
 
         public abstract void Initialize();
-        public abstract void Update();
         public abstract void Destroy();
     }
 }

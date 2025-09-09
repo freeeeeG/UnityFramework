@@ -140,10 +140,6 @@ public class MyFeatureModuleTest : FeatureModule
         Debug.Log($"[{ModuleName}] My feature test initialized");
     }
 
-    public override void Update()
-    {
-        // 测试用，不需要实际更新逻辑
-    }
 
     public override void Destroy()
     {
