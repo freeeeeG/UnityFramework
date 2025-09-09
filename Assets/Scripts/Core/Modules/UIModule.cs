@@ -12,14 +12,18 @@ public class UIModuleTest : DefaultModule
     public List<UIInfo> uiInfos = new List<UIInfo>();
     public GameObject UILayerRoot;
 
+    public Dictionary<UILayer, GameObject> UILayerObjects = new Dictionary<UILayer, GameObject>();
+
     public override void Initialize()
     {
         UILayerRoot = GameObject.Find("UILayerRoot");
+        UILayerObjects[UILayer.Background] = UILayerRoot.transform.Find("Background").gameObject;
+        UILayerObjects[UILayer.Middle] = UILayerRoot.transform.Find("Middle").gameObject;
+        UILayerObjects[UILayer.Foreground] = UILayerRoot.transform.Find("Foreground").gameObject;
         Debug.Log($"[{ModuleName}] UI system test initialized");
         uiInfos = Resources.LoadAll<UIInfo>("UIInfo").ToList();
         OpenDefaultUI();
     }
-
 
     public void OpenDefaultUI()
     {
@@ -31,30 +35,50 @@ public class UIModuleTest : DefaultModule
             }
         }
     }
+
     public void OpenUI(string uiName)
     {
         var uiInfo = uiInfos.Find(ui => ui.uiName == uiName);
+        GameObject ui = null;
         if (uiInfo != null)
         {
             if (uiInfo.uiLayer == UILayer.Background)
             {
-                var backgroundGameObject = UILayerRoot.transform.Find("Background");
-                var ui = GameObject.Instantiate(uiInfo.uiPrefab, backgroundGameObject.transform);
+                var backgroundGameObject = UILayerObjects[UILayer.Background];
+                ui = GameObject.Instantiate(uiInfo.uiPrefab, backgroundGameObject.transform);
             }
             else if (uiInfo.uiLayer == UILayer.Middle)
             {
-                var middleGameObject = UILayerRoot.transform.Find("Middle");
-                var ui = GameObject.Instantiate(uiInfo.uiPrefab, middleGameObject.transform);
+                var middleGameObject = UILayerObjects[UILayer.Middle];
+                ui = GameObject.Instantiate(uiInfo.uiPrefab, middleGameObject.transform);
             }
             else if (uiInfo.uiLayer == UILayer.Foreground)
             {
-                var foregroundGameObject = UILayerRoot.transform.Find("Foreground");
-                var ui = GameObject.Instantiate(uiInfo.uiPrefab, foregroundGameObject.transform);
+                var foregroundGameObject = UILayerObjects[UILayer.Foreground];
+                ui = GameObject.Instantiate(uiInfo.uiPrefab, foregroundGameObject.transform);
             }
+        }
+        if (ui != null)
+        {
+            ui.GetComponent<WindowBase>()?.SetUIInfo(uiInfo);
         }
     }
 
-
+    public void CloseUI(string uiName, bool isDestroy = false)
+    {
+        var ui = GameObject.Find(uiName);
+        if (ui != null)
+        {
+            if (isDestroy)
+            {
+                GameObject.Destroy(ui);
+            }
+            else
+            {
+                ui.GetComponent<WindowBase>()?.Hide();
+            }
+        }
+    }
 
     public override void Destroy()
     {

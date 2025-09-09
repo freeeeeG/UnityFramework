@@ -2,10 +2,18 @@ using UnityEngine;
 
 public class WindowBase : MonoBehaviour
 {
+    public UIInfo uiInfo;
+
     /// <summary>
     /// Start is called on the frame when a script is enabled just before
     /// any of the Update methods is called the first time.
     /// </summary>
+
+    public string uiName
+    {
+        get { return uiInfo.uiName; }
+    }
+
     void Start()
     {
         OnShow();
@@ -29,6 +37,11 @@ public class WindowBase : MonoBehaviour
 
     public virtual void OnShow() { }
 
+    public void Hide()
+    {
+        OnHide();
+    }
+
     public virtual void OnHide() { }
 
     public virtual void OnClose() { }
@@ -36,4 +49,9 @@ public class WindowBase : MonoBehaviour
     public virtual void OnDisable() { }
 
     public virtual void OnAwake() { }
+
+    public void SetUIInfo(UIInfo uiInfo)
+    {
+        this.uiInfo = uiInfo;
+    }
 }
