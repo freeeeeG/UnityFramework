@@ -1,57 +1,117 @@
+using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
+using UnityFramework.Core.Modules;
 
 public class WindowBase : MonoBehaviour
 {
     public UIInfo uiInfo;
-
-    /// <summary>
-    /// Start is called on the frame when a script is enabled just before
-    /// any of the Update methods is called the first time.
-    /// </summary>
-
+    public CanvasGroup canvasGroup;
+    List<Tweener> tweeners = new List<Tweener>();
     public string uiName
     {
         get { return uiInfo.uiName; }
     }
 
-    void Start()
-    {
-        OnShow();
-    }
-
-    /// <summary>
-    /// Awake is called when the script instance is being loaded.
-    /// </summary>
     void Awake()
     {
         OnAwake();
     }
 
-    /// <summary>
-    /// OnDestroy is called when the script instance is being destroyed.
-    /// </summary>
     void OnDestroy()
     {
         OnClose();
     }
 
-    public virtual void OnShow() { }
+    public void Show(params object[] args)
+    {
+        gameObject.SetActive(true);
+        canvasGroup.alpha = 0;
+        ClearAllTweeners();
+        OnShow(args);
+        PlayShowAnimation();
+    }
+
+    public virtual void OnShow(params object[] args) { }
+
+    public void PlayShowAnimation()
+    {
+        var t = ShowAnimation();
+        tweeners.Add(t);
+        t.OnComplete(() =>
+        {
+            tweeners.Remove(t);
+        });
+    }
+
+    protected virtual Tweener ShowAnimation()
+    {
+        var t = canvasGroup.DOFade(1, 0.5f);
+        return t;
+    }
 
     public void Hide()
     {
-        OnHide();
+        gameObject.SetActive(false);
     }
 
-    public virtual void OnHide() { }
+    public void UnHide()
+    {
+        gameObject.SetActive(true);
+    }
+
+    public void Close(bool isDestroy)
+    {
+        ClearAllTweeners();
+        OnClose();
+        PlayCloseAnimation(isDestroy);
+    }
 
     public virtual void OnClose() { }
 
-    public virtual void OnDisable() { }
+    private void PlayCloseAnimation(bool isDestroy)
+    {
+        var t = CloseAnimation();
+        tweeners.Add(t);
+        t.OnComplete(() =>
+        {
+            tweeners.Remove(t);
+            CloseOver();
+            if (isDestroy)
+            {
+                GameObject.Destroy(gameObject);
+            }
+            else
+            {
+                gameObject.SetActive(false);
+            }
+        });
+    }
+
+    protected virtual Tweener CloseAnimation()
+    {
+        var t = canvasGroup.DOFade(0, 0.5f);
+        return t;
+    }
+
+    public void CloseOver()
+    {
+        this.GetModule<UIModule>().FromClosingToCloseUI(uiName);
+    }
 
     public virtual void OnAwake() { }
 
     public void SetUIInfo(UIInfo uiInfo)
     {
         this.uiInfo = uiInfo;
+    }
+
+    public void ClearAllTweeners()
+    {
+        foreach (var tweener in tweeners)
+        {
+            tweener.Kill();
+        }
+        tweeners.Clear();
     }
 }

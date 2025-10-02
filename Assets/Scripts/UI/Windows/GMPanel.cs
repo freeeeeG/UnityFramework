@@ -1,13 +1,14 @@
+using UnityEngine;
+using UnityEngine.UI;
+
 public class GMPanel : WindowBase
 {
-    public override void OnShow()
-    {
-        base.OnShow();
-    }
+    public Button text;
 
-    public override void OnHide()
+    public override void OnShow(params object[] args)
     {
-        base.OnHide();
+        base.OnShow(args);
+        text.onClick.AddListener(OnClickText);
     }
 
     public override void OnClose()
@@ -15,13 +16,14 @@ public class GMPanel : WindowBase
         base.OnClose();
     }
 
-    public override void OnDisable()
-    {
-        base.OnDisable();
-    }
-
     public override void OnAwake()
     {
         base.OnAwake();
+    }
+
+    void OnClickText()
+    {
+        Debug.Log("OnClickText");
+        this.GetModule<UIModule>().CloseUI("GMPanel");
     }
 }
