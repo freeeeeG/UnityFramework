@@ -27,3 +27,5 @@ public class GMPanel : WindowBase
         this.GetModule<UIModule>().CloseUI("GMPanel");
     }
 }
+
+

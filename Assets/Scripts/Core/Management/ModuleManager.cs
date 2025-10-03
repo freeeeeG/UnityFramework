@@ -208,17 +208,8 @@ namespace UnityFramework.Core.Management
 
             foreach (var module in _allModules)
             {
-                try
-                {
-                    module.Initialize();
-                    Debug.Log($"Module {module.ModuleName} initialized successfully.");
-                }
-                catch (Exception ex)
-                {
-                    Debug.LogError(
-                        $"Failed to initialize module {module.ModuleName}: {ex.Message}"
-                    );
-                }
+                module.Initialize();
+                Debug.Log($"Module {module.ModuleName} initialized successfully.");
             }
 
             _isInitialized = true;

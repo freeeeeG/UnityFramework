@@ -3,6 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityFramework.Core.Modules;
 
+
 public class WindowBase : MonoBehaviour
 {
     public UIInfo uiInfo;
