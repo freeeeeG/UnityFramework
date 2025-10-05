@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   uiName: GMPanel
   uiPrefab: {fileID: 8550468904672081758, guid: 1d05d3ad8d5e9f34da8dc2906dd7f8b4, type: 3}
-  uiType: 5
+  uiType: 0
   uiLayer: 0

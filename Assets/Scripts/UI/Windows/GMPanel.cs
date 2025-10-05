@@ -24,8 +24,5 @@ public class GMPanel : WindowBase
     void OnClickText()
     {
         Debug.Log("OnClickText");
-        this.GetModule<UIModule>().CloseUI("GMPanel");
     }
 }
-
-

@@ -3,7 +3,6 @@ using DG.Tweening;
 using UnityEngine;
 using UnityFramework.Core.Modules;
 
-
 public class WindowBase : MonoBehaviour
 {
     public UIInfo uiInfo;
@@ -19,10 +18,7 @@ public class WindowBase : MonoBehaviour
         OnAwake();
     }
 
-    void OnDestroy()
-    {
-        OnClose();
-    }
+    void OnDestroy() { }
 
     public void Show(params object[] args)
     {
@@ -63,6 +59,7 @@ public class WindowBase : MonoBehaviour
 
     public void Close(bool isDestroy)
     {
+        Debug.Log($"[{uiName}] Close");
         ClearAllTweeners();
         OnClose();
         PlayCloseAnimation(isDestroy);
@@ -72,6 +69,7 @@ public class WindowBase : MonoBehaviour
 
     private void PlayCloseAnimation(bool isDestroy)
     {
+        Debug.Log($"[{uiName}] PlayCloseAnimation");
         var t = CloseAnimation();
         tweeners.Add(t);
         t.OnComplete(() =>
@@ -84,6 +82,8 @@ public class WindowBase : MonoBehaviour
             }
             else
             {
+                Debug.Log($"[{uiName}] Destroy");
+                this.GetModule<UIModule>().AddCloseUI(uiName, gameObject);
                 gameObject.SetActive(false);
             }
         });
@@ -114,5 +114,10 @@ public class WindowBase : MonoBehaviour
             tweener.Kill();
         }
         tweeners.Clear();
+    }
+
+    public void CloseMySelf()
+    {
+        this.GetModule<UIModule>().CloseUI(uiName);
     }
 }

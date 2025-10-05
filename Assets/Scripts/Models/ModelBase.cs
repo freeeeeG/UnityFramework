@@ -52,9 +52,9 @@ public abstract class ModelBase<T>
     {
         if (IsInitialized)
             return;
+        LoadData();
         OnInitialize();
         IsInitialized = true;
-
         Debug.Log($"[Model] {typeof(T).Name} 初始化完成");
     }
 
@@ -112,9 +112,8 @@ public abstract class ModelBase<T>
             string jsonData = SerializeData();
             PlayerPrefs.SetString(SaveKeyPrefix, jsonData);
             PlayerPrefs.Save();
-
+            Debug.Log($"[Model] {typeof(T).Name} 数据已保存: {jsonData}");
             OnDataSaved();
-            Debug.Log($"[Model] {typeof(T).Name} 数据已保存");
         }
         catch (Exception e)
         {
@@ -127,6 +126,14 @@ public abstract class ModelBase<T>
     /// </summary>
     public virtual void LoadData()
     {
+        if (!HasSavedData())
+        {
+            return;
+        }
+        if (IsInitialized)
+        {
+            return;
+        }
         try
         {
             if (PlayerPrefs.HasKey(SaveKeyPrefix))
@@ -182,6 +189,7 @@ public abstract class ModelBase<T>
     /// </summary>
     protected virtual void DeserializeData(string jsonData)
     {
+        Debug.Log($"[Model] {typeof(T).Name} 数据已反序列化: {jsonData}");
         JsonUtility.FromJsonOverwrite(jsonData, this);
     }
 

@@ -100,14 +100,22 @@ public class ObservableField<T>
         OnValueChangedSimple?.Invoke(_value);
     }
 
-    public void AddChangeListener(Action<T, T> onChange)
+    public void AddChangeListener(Action<T, T> onChange, bool trigger = true)
     {
         OnValueChanged += onChange;
+        if (trigger)
+        {
+            onChange?.Invoke(_value, _value);
+        }
     }
-    
-    public void AddChangeListener(Action<T> onChange)
+
+    public void AddChangeListener(Action<T> onChange, bool trigger = true)
     {
         OnValueChangedSimple += onChange;
+        if (trigger)
+        {
+            onChange?.Invoke(_value);
+        }
     }
 
     public void RemoveChangeListener(Action<T, T> onChange)

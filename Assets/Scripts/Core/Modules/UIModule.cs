@@ -43,6 +43,7 @@ public class UIModule : DefaultModule
 
     public GameObject OpenUI(string uiName, params object[] args)
     {
+        Debug.Log($"[{ModuleName}] OpenUI {uiName}");
         RemoveClosingUI(uiName);
         var uiInfo = uiInfos.Find(ui => ui.uiName == uiName);
         var ui = GetOrCreateUIInstanceByName(uiName);
@@ -53,6 +54,7 @@ public class UIModule : DefaultModule
         }
         ui.GetComponent<WindowBase>()?.SetUIInfo(uiInfo);
         ui.GetComponent<WindowBase>().Show(args);
+        ActiveUIs[uiName] = ui; 
         return ui;
     }
 
@@ -97,11 +99,16 @@ public class UIModule : DefaultModule
 
     public void CloseUI(string uiName, bool isDestroy = false)
     {
+        Debug.Log($"[{ModuleName}] CloseUI {uiName}");
         if (ActiveUIs.TryGetValue(uiName, out GameObject ui))
         {
             ActiveUIs.Remove(uiName);
             ClosingUIs[uiName] = ui;
             ui.GetComponent<WindowBase>().Close(isDestroy);
+        }
+        else
+        {
+            Debug.Log($"[{ModuleName}] CloseUI {uiName} not found");
         }
     }
 
@@ -117,6 +124,12 @@ public class UIModule : DefaultModule
     public void RemoveClosingUI(string uiName)
     {
         ClosingUIs.Remove(uiName);
+    }
+
+    public void AddCloseUI(string uiName, GameObject ui)
+    {
+        Debug.Log($"[{ModuleName}] AddCloseUI {uiName}");
+        CloseUIs[uiName] = ui;
     }
 
     public override void Destroy()
