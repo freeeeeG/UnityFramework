@@ -40,10 +40,6 @@ ExportedObj/
 *.opendb
 *.VC.db
 
-# Unity3D生成的meta文件
-*.pidb.meta
-*.pdb.meta
-*.mdb.meta
 
 # Unity3D生成的崩溃报告文件
 sysinfo.txt
